@@ -13,7 +13,7 @@
 ├─ main                      # Linux amd64 后台服务
 ├─ main.go                   # Go 源码
 ├─ go.mod / go.sum
-├─ happynewyearDoubao.html   # 页面文件（可以重命名为任意 .html）
+├─ happynewyear.html         # 页面文件（可以重命名为任意 .html）
 ├─ docs/                     # 文案与配置文档
 │  ├─ 场景1.md
 │  ├─ 场景2.md
@@ -82,7 +82,7 @@ http://服务器IP/
 tools\sync-text.bat
 ```
 
-脚本会读取 `docs/*.md`，更新 `happynewyearDoubao.html` 中的 `scene-texts` 数据块和上报配置行。
+脚本会读取 `docs/*.md`，自动定位根目录下唯一的 `.html` 文件（任意文件名，不递归子目录；没有或存在多个 `.html` 时都会报错并停止），更新其中的 `scene-texts` 数据块和上报配置行。
 
 部署时只需把更新后的 `.html` 重新上传覆盖服务器目录下的 HTML 文件即可，无需重新编译后台服务。
 

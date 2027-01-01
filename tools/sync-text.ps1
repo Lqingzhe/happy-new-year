@@ -1,8 +1,12 @@
 ﻿$ErrorActionPreference = 'Stop'
 [Console]::OutputEncoding = [Text.Encoding]::UTF8
 $root = Split-Path -Parent $PSScriptRoot
-$htmlPath = Join-Path $root 'happynewyearDoubao.html'
 $docsDir = Join-Path $root 'docs'
+$htmlFiles = @(Get-ChildItem -LiteralPath $root -File | Where-Object { $_.Extension -ieq '.html' } | Sort-Object Name)
+if ($htmlFiles.Count -eq 0) { throw "根目录缺少 .html 文件: $root" }
+if ($htmlFiles.Count -gt 1) { throw "根目录存在多个 .html 文件，无法确定目标: $(($htmlFiles | ForEach-Object { $_.Name }) -join ', ')" }
+$htmlPath = $htmlFiles[0].FullName
+$htmlName = $htmlFiles[0].Name
 $utf8 = New-Object System.Text.UTF8Encoding($false)
 
 function Read-DocSections([string]$file) {
@@ -129,17 +133,17 @@ $html = [IO.File]::ReadAllText($htmlPath, [Text.Encoding]::UTF8)
 $openTag = '<script id="scene-texts" type="application/json">'
 $closeTag = '</script>'
 $i = $html.IndexOf($openTag)
-if ($i -lt 0) { throw 'happynewyearDoubao.html 缺少 scene-texts 数据块' }
+if ($i -lt 0) { throw "$htmlName 缺少 scene-texts 数据块" }
 $j = $html.IndexOf($closeTag, $i + $openTag.Length)
 if ($j -lt 0) { throw 'scene-texts 数据块没有闭合' }
 $newHtml = $html.Substring(0, $i + $openTag.Length) + "`n" + $json + "`n" + $html.Substring($j)
-if ($newHtml -notmatch "(?m)^\s*var REPORT_HOST = '[^']*';") { throw 'happynewyearDoubao.html 缺少 REPORT_HOST 配置行' }
-if ($newHtml -notmatch "(?m)^\s*var REPORT_PORT = \d+;") { throw 'happynewyearDoubao.html 缺少 REPORT_PORT 配置行' }
+if ($newHtml -notmatch "(?m)^\s*var REPORT_HOST = '[^']*';") { throw "$htmlName 缺少 REPORT_HOST 配置行" }
+if ($newHtml -notmatch "(?m)^\s*var REPORT_PORT = \d+;") { throw "$htmlName 缺少 REPORT_PORT 配置行" }
 $newHtml = [regex]::Replace($newHtml, "(?m)^\s*var REPORT_HOST = '[^']*';", "  var REPORT_HOST = '$reportHost';")
 $newHtml = [regex]::Replace($newHtml, "(?m)^\s*var REPORT_PORT = \d+;", "  var REPORT_PORT = 8080;")
 [IO.File]::WriteAllText($htmlPath, $newHtml, $utf8)
 if ($reportHost -ne '') {
-  Write-Host "Synced docs -> happynewyearDoubao.html (report host: $reportHost`:8080)"
+  Write-Host "Synced docs -> $htmlName (report host: $reportHost`:8080)"
 } else {
-  Write-Host 'Synced docs -> happynewyearDoubao.html (report host: auto same-origin)'
+  Write-Host "Synced docs -> $htmlName (report host: auto same-origin)"
 }

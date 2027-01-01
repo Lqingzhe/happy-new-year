@@ -5,6 +5,6 @@ if errorlevel 1 (
   echo Sync failed. Check docs files and headings.
 ) else (
   echo.
-  echo Synced. Open happynewyearDoubao.html to check.
+  echo Synced. Open the target html file to check.
 )
 pause
